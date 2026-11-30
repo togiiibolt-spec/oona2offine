@@ -1,8 +1,9 @@
 plugins {
-    // unobfuscated MC uses the non-remapping loom plugin id
+    // unobfuscated MC (26.x) uses the non-remapping loom plugin id
     id 'net.fabricmc.fabric-loom' version "${loom_version}"
 }
 
+// gradle.properties holds fabric_version=FILL; resolve the newest fabric-api build for this MC here
 def fabricApiVersion = {
     String wanted = project.fabric_version
     if (wanted != 'FILL') return wanted
@@ -31,27 +32,22 @@ group = 'com.carrot'
 base { archivesName = 'carrotmods' }
 
 repositories {
-    mavenCentral()
+    // Mojang's library repo hosts the custom LWJGL builds (e.g. lwjgl-freetype 3.4.1-mojang-2.15.0.3).
+    // They are NOT on Maven Central, which is why compileClasspath failed to resolve them.
     maven {
-        name = 'Fabric'
-        url = 'https://maven.fabricmc.net/'
-    }
-    maven {
-        name = 'Minecraft'
+        name = 'Mojang'
         url = 'https://libraries.minecraft.net/'
-        metadataSources {
-            mavenPom()
-            artifact()
-        }
     }
+    mavenCentral()
 }
 
 dependencies {
     minecraft "com.mojang:minecraft:${project.minecraft_version}"
     implementation "net.fabricmc:fabric-loader:${project.loader_version}"
     implementation "net.fabricmc.fabric-api:fabric-api:${fabricApiVersion}"
-
+    // annotations only; the runtime copy ships inside fabric loader
     compileOnly 'io.github.llamalad7:mixinextras-common:0.5.0'
+    // Carrot's own screen base for the library screen; present at runtime only in the merged jar
     compileOnly files('base/carrot-client-26.2.jar')
 }
 
