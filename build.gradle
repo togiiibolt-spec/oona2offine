@@ -31,7 +31,10 @@ group = 'com.carrot'
 
 base { archivesName = 'carrotmods' }
 
-repositories { mavenCentral() }
+repositories {
+    mavenCentral()
+    maven { name = 'Minecraft'; url = 'https://libraries.minecraft.net/' }
+}
 
 dependencies {
     minecraft "com.mojang:minecraft:${project.minecraft_version}"
