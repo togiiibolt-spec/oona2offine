@@ -1,9 +1,8 @@
 plugins {
-    // unobfuscated MC (26.x) uses the non-remapping loom plugin id
+    // unobfuscated MC uses the non-remapping loom plugin id
     id 'net.fabricmc.fabric-loom' version "${loom_version}"
 }
 
-// gradle.properties holds fabric_version=FILL; resolve the newest fabric-api build for this MC here
 def fabricApiVersion = {
     String wanted = project.fabric_version
     if (wanted != 'FILL') return wanted
@@ -33,7 +32,6 @@ base { archivesName = 'carrotmods' }
 
 repositories {
     mavenCentral()
-    // Added Fabric Maven repository so loom, loader, and fabric-api can be resolved
     maven {
         name = 'Fabric'
         url = 'https://maven.fabricmc.net/'
@@ -41,8 +39,10 @@ repositories {
     maven {
         name = 'Minecraft'
         url = 'https://libraries.minecraft.net/'
-        // this repo serves some artifacts with no Maven POM, only the jar itself
-        metadataSources { artifact() }
+        metadataSources {
+            mavenPom()
+            artifact()
+        }
     }
 }
 
@@ -51,9 +51,7 @@ dependencies {
     implementation "net.fabricmc:fabric-loader:${project.loader_version}"
     implementation "net.fabricmc.fabric-api:fabric-api:${fabricApiVersion}"
 
-    // annotations only; the runtime copy ships inside fabric loader
     compileOnly 'io.github.llamalad7:mixinextras-common:0.5.0'
-    // Carrot's own screen base for the library screen; present at runtime only in the merged jar
     compileOnly files('base/carrot-client-26.2.jar')
 }
 
