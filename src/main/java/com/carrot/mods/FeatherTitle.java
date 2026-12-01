@@ -18,7 +18,7 @@ public final class FeatherTitle extends OonaScreen {
     private record Btn(String label, int x, int y, int w, int h, int kind, Runnable run) {}
 
     private final List<Btn> btns = new ArrayList<>();
-    private int logoX, logoY, logoSize;
+    private int logoY, logoSize;
 
     public FeatherTitle() {
         super("Oona", null);
@@ -102,7 +102,6 @@ public final class FeatherTitle extends OonaScreen {
 
         String v = "Oona 26.2";
         Look.plain(g, v, (this.width - font.width(v)) / 2, this.height - 14, Look.DIM);
-        TitleFx.sweep(g, this.width, t);
     }
 
     private void drawLogo(GuiGraphicsExtractor g, Font font, double t) {
@@ -132,7 +131,7 @@ public final class FeatherTitle extends OonaScreen {
             default -> {
                 Look.rect(g, x, y, w, h, Look.lerp(Look.GLASS, Look.GLASS_HOT, hot));
                 Look.frame(g, x, y, w, h, Look.lerp(Look.EDGE, 0x99B66BFF, hot));
-                icon(g, b.kind(), x + w / 2, y + h / 2, Look.lerp(Look.TEXT, Look.TEXT_HOT, hot));
+                Look.icon(g, b.kind(), x + w / 2, y + h / 2, Look.lerp(Look.TEXT, Look.TEXT_HOT, hot));
             }
         }
     }
@@ -161,40 +160,6 @@ public final class FeatherTitle extends OonaScreen {
                 Look.rect(g, x, b.y() + b.h() + 4, tw + 8, 14, 0xF0101218);
                 g.text(font, b.label(), x + 4, b.y() + b.h() + 7, Look.TEXT_HOT, false);
             }
-        }
-    }
-
-    /** Pixel pictograms; no textures needed. */
-    private static void icon(GuiGraphicsExtractor g, int kind, int cx, int cy, int c) {
-        switch (kind) {
-            case GEAR -> {
-                Look.rect(g, cx - 5, cy - 5, 10, 10, c);
-                Look.rect(g, cx - 2, cy - 2, 4, 4, Look.GLASS_HOT);
-                Look.rect(g, cx - 1, cy - 8, 2, 3, c);
-                Look.rect(g, cx - 1, cy + 5, 2, 3, c);
-                Look.rect(g, cx - 8, cy - 1, 3, 2, c);
-                Look.rect(g, cx + 5, cy - 1, 3, 2, c);
-                Look.rect(g, cx - 6, cy - 6, 2, 2, c);
-                Look.rect(g, cx + 4, cy - 6, 2, 2, c);
-                Look.rect(g, cx - 6, cy + 4, 2, 2, c);
-                Look.rect(g, cx + 4, cy + 4, 2, 2, c);
-            }
-            case GRID -> {
-                Look.rect(g, cx - 6, cy - 6, 5, 5, c);
-                Look.rect(g, cx + 1, cy - 6, 5, 5, c);
-                Look.rect(g, cx - 6, cy + 1, 5, 5, c);
-                Look.rect(g, cx + 1, cy + 1, 5, 5, c);
-            }
-            case PERSON -> {
-                Look.rect(g, cx - 3, cy - 8, 6, 6, c);
-                Look.rect(g, cx - 6, cy - 1, 12, 7, c);
-            }
-            case BOOKS -> {
-                Look.rect(g, cx - 7, cy - 6, 4, 12, c);
-                Look.rect(g, cx - 2, cy - 8, 4, 14, c);
-                Look.rect(g, cx + 3, cy - 5, 4, 11, c);
-            }
-            default -> { }
         }
     }
 
