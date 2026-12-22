@@ -70,6 +70,17 @@ final class Look {
         center(g, label, x + w / 2, y + (h - 8) / 2, accent ? TEXT_HOT : lerp(TEXT, TEXT_HOT, hot));
     }
 
+    /** Flat row button: icon on the left, label after it, no border, a touch lighter on hover. */
+    static void flatRow(GuiGraphicsExtractor g, int x, int y, int w, int h, int icon, String label, float hot) {
+        rect(g, x, y, w, h, lerp(0xFF101317, 0xFF1C2027, hot));
+        if (icon != 0) {
+            icon(g, icon, x + 20, y + h / 2, lerp(0xFFA8ADB8, TEXT_HOT, hot));
+            plain(g, label, x + 36, y + (h - 8) / 2, lerp(TEXT, TEXT_HOT, hot));
+        } else {
+            center(g, label, x + w / 2, y + (h - 8) / 2, lerp(TEXT, TEXT_HOT, hot));
+        }
+    }
+
     static void text(GuiGraphicsExtractor g, String s, int x, int y, int c) {
         g.text(font(), s, x, y, c, true);
     }
@@ -137,7 +148,7 @@ final class Look {
 
     // ---- pixel pictograms, shared by every screen ----
     static final int GEAR = 1, GRID = 2, PERSON = 3, BOOKS = 4, CAMERA = 5, FOLDER = 6, STORE = 7,
-        PEOPLE = 8, HEART = 9, CLOSE = 10, BACK = 11, INFO = 12, HANGER = 13, PLAY = 14;
+        PEOPLE = 8, HEART = 9, CLOSE = 10, BACK = 11, INFO = 12, HANGER = 13, PLAY = 14, DOTS = 15, COMPASS = 16;
 
     static void icon(GuiGraphicsExtractor g, int kind, int cx, int cy, int c) {
         switch (kind) {
@@ -220,6 +231,16 @@ final class Look {
             }
             case PLAY -> {
                 for (int i = 0; i < 6; i++) rect(g, cx - 3 + i, cy - 6 + i, 1, 12 - 2 * i, c);
+            }
+            case DOTS -> {
+                rect(g, cx - 7, cy - 1, 3, 3, c);
+                rect(g, cx - 1, cy - 1, 3, 3, c);
+                rect(g, cx + 5, cy - 1, 3, 3, c);
+            }
+            case COMPASS -> {
+                frame(g, cx - 7, cy - 7, 14, 14, c);
+                rect(g, cx - 1, cy - 4, 2, 4, c);
+                rect(g, cx - 1, cy, 2, 4, c);
             }
             default -> { }
         }
