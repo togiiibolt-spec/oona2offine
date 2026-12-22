@@ -8,9 +8,9 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.worldselection.SelectWorldScreen;
 
-/** World list: click a row to play. Editing and deleting stay on the vanilla list (one click away). */
+/** World list, kept simple: a flat row per world, click to play, a small footer bar. */
 public final class OonaSingleplayer extends OonaScreen {
-    private static final int ROW_H = 30, GAP = 4;
+    private static final int ROW_H = 34, GAP = 3;
 
     private volatile List<Worlds.World> worlds;
     private volatile boolean failed;
@@ -22,12 +22,12 @@ public final class OonaSingleplayer extends OonaScreen {
         super("Singleplayer", parent);
     }
 
-    private int pw() { return Math.min(this.width - 40, 460); }
-    private int ph() { return Math.min(this.height - 24, 320); }
+    private int pw() { return Math.min(this.width - 32, 440); }
+    private int ph() { return Math.min(this.height - 24, 300); }
     private int px() { return (this.width - pw()) / 2; }
     private int py() { return (this.height - ph()) / 2; }
-    private int rowsTop() { return py() + 44; }
-    private int perPage() { return Math.max(2, (ph() - 44 - 50) / (ROW_H + GAP)); }
+    private int rowsTop() { return py() + 40; }
+    private int perPage() { return Math.max(2, (ph() - 40 - 40) / (ROW_H + GAP)); }
     private int footY() { return py() + ph() - 30; }
 
     @Override
@@ -46,15 +46,14 @@ public final class OonaSingleplayer extends OonaScreen {
         int px = px(), pw = pw(), fy = footY();
         for (int i = 0; i < perPage(); i++) {
             int slot = i;
-            hit(px + 10, rowsTop() + i * (ROW_H + GAP), pw - 20, ROW_H, () -> play(scroll + slot));
+            hit(px, rowsTop() + i * (ROW_H + GAP), pw, ROW_H, () -> play(scroll + slot));
         }
-        hit(px + 10, fy, 60, 22, this::onClose);
-        hit(px + 76, fy, 104, 22, () -> {
+        hit(px, fy, 90, 24, this::onClose);
+        hit(px + 96, fy, 120, 24, () -> {
             if (!Worlds.createNew(mc, () -> mc.gui.setScreen(this))) vanilla();
         });
-        hit(px + 186, fy, 100, 22, this::vanilla);
-        hit(px + pw - 62, fy, 24, 22, () -> turn(1));
-        hit(px + pw - 36, fy, 24, 22, () -> turn(-1));
+        hit(px + pw - 60, fy, 28, 24, () -> turn(1));
+        hit(px + pw - 28, fy, 28, 24, () -> turn(-1));
     }
 
     private void vanilla() {
@@ -89,56 +88,44 @@ public final class OonaSingleplayer extends OonaScreen {
     @Override
     protected void paint(GuiGraphicsExtractor g, int mx, int my) {
         int px = px(), py = py(), pw = pw(), ph = ph();
-        Look.panel(g, px, py, pw, ph);
-        Look.bold(g, "SINGLEPLAYER", px + 12, py + 12, Look.TEXT_HOT);
+        Look.rect(g, px, py, pw, ph, 0xDC0D0F14);
+        Look.bold(g, "SINGLEPLAYER", px + 10, py + 10, Look.TEXT_HOT);
         List<Worlds.World> w = worlds;
         String count = w == null ? (failed ? "" : "loading...") : w.size() + (w.size() == 1 ? " world" : " worlds");
-        Look.plain(g, count, px + pw - 12 - Look.font().width(count), py + 12, Look.DIM);
+        Look.plain(g, count, px + pw - 10 - Look.font().width(count), py + 10, Look.DIM);
 
         if (w == null && failed) {
-            Look.text(g, "Could not read your worlds here.", px + 16, py + 54, Look.TEXT);
-            Look.plain(g, "Use the vanilla list below; nothing is lost.", px + 16, py + 68, Look.DIM);
+            Look.plain(g, "Could not read your worlds here. Use the vanilla list.", px + 10, py + 50, Look.TEXT);
         } else if (w != null && w.isEmpty()) {
-            Look.text(g, "No worlds yet.", px + 16, py + 54, Look.TEXT);
-            Look.plain(g, "Press NEW WORLD to make your first one.", px + 16, py + 68, Look.DIM);
+            Look.plain(g, "No worlds yet. Press New World.", px + 10, py + 50, Look.TEXT);
         } else if (w != null) {
             scroll = Math.min(scroll, Math.max(0, w.size() - perPage()));
             for (int i = 0; i < perPage(); i++) {
                 int idx = scroll + i;
                 if (idx >= w.size()) break;
-                drawRow(g, w.get(idx), px + 10, rowsTop() + i * (ROW_H + GAP), pw - 20, mx, my, i);
-            }
-            if (w.size() > perPage()) {
-                int trackH = perPage() * (ROW_H + GAP) - GAP;
-                int barH = Math.max(14, trackH * perPage() / w.size());
-                int barY = rowsTop() + (trackH - barH) * scroll / Math.max(1, w.size() - perPage());
-                Look.rect(g, px + pw - 6, barY, 2, barH, Look.ACCENT);
+                drawRow(g, w.get(idx), px, rowsTop() + i * (ROW_H + GAP), pw, mx, my, i);
             }
         }
 
         int fy = footY();
-        Look.plain(g, Look.clip(status, pw - 24), px + 12, fy - 12, Look.DIM);
-        Look.button(g, px + 10, fy, 60, 22, "BACK", hover(60, Look.in(mx, my, px + 10, fy, 60, 22)), false);
-        Look.button(g, px + 76, fy, 104, 22, "NEW WORLD", hover(61, Look.in(mx, my, px + 76, fy, 104, 22)), true);
-        Look.button(g, px + 186, fy, 100, 22, "VANILLA LIST", hover(62, Look.in(mx, my, px + 186, fy, 100, 22)), false);
-        Look.button(g, px + pw - 62, fy, 24, 22, ">", hover(63, Look.in(mx, my, px + pw - 62, fy, 24, 22)), false);
-        Look.button(g, px + pw - 36, fy, 24, 22, "<", hover(64, Look.in(mx, my, px + pw - 36, fy, 24, 22)), false);
+        Look.plain(g, Look.clip(status, pw - 20), px + 4, fy - 12, Look.DIM);
+        Look.flatRow(g, px, fy, 90, 24, Look.BACK, "Back", hover(60, Look.in(mx, my, px, fy, 90, 24)));
+        Look.flatRow(g, px + 96, fy, 120, 24, 0, "New World", hover(61, Look.in(mx, my, px + 96, fy, 120, 24)));
+        Look.flatRow(g, px + pw - 60, fy, 28, 24, 0, ">", hover(62, Look.in(mx, my, px + pw - 60, fy, 28, 24)));
+        Look.flatRow(g, px + pw - 28, fy, 28, 24, 0, "<", hover(63, Look.in(mx, my, px + pw - 28, fy, 28, 24)));
     }
 
     private void drawRow(GuiGraphicsExtractor g, Worlds.World w, int x, int y, int width, int mx, int my, int slot) {
         boolean hot = Look.in(mx, my, x, y, width, ROW_H);
         float hv = hover(slot, hot);
-        Look.rect(g, x, y, width, ROW_H, Look.lerp(Look.ROW, Look.ROW_HOT, hv));
-        if (hv > 0.05f) Look.rect(g, x, y, 2, ROW_H, Look.lerp(0x008000FF, Look.ACCENT, hv));
-        Look.tile(g, x + 6, y + 3, 24, w.name());
-        int tx = x + 38;
-        int right = x + width - 70;
-        Look.text(g, Look.clip(w.name(), right - tx), tx, y + 5, Look.TEXT_HOT);
+        Look.rect(g, x, y, width, ROW_H, Look.lerp(0xFF14161C, 0xFF1C2027, hv));
+        Look.tile(g, x + 6, y + 5, 24, w.name());
+        int tx = x + 38, right = x + width - 70;
+        Look.text(g, Look.clip(w.name(), right - tx), tx, y + 6, Look.TEXT_HOT);
         String when = w.played() > 0 ? new SimpleDateFormat("MMM d, HH:mm").format(new Date(w.played())) : "never played";
-        String sub = (w.mode().isEmpty() ? "" : w.mode() + "  -  ") + when + "  -  " + w.id();
-        Look.plain(g, Look.clip(sub, right - tx), tx, y + 17, Look.DIM);
+        String sub = (w.mode().isEmpty() ? "" : w.mode() + "  -  ") + when;
+        Look.plain(g, Look.clip(sub, right - tx), tx, y + 19, Look.DIM);
         String tag = w.locked() ? "IN USE" : w.hardcore() ? "HARDCORE" : hot ? "PLAY" : "";
-        int tagColor = w.locked() || w.hardcore() ? Look.RED : Look.ACCENT_SOFT;
-        Look.plain(g, tag, x + width - 12 - Look.font().width(tag), y + 11, tagColor);
+        Look.plain(g, tag, x + width - 12 - Look.font().width(tag), y + 13, w.locked() || w.hardcore() ? Look.RED : Look.ACCENT_SOFT);
     }
 }
